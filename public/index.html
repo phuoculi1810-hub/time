@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Railway Countdown Timer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --warning: #f59e0b;
+            --success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-badge.disconnected {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+
+        /* Form */
+        .add-form {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        input {
+            background-color: rgba(15, 23, 42, 0.5);
+            border: 1px solid #334155;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Timers List */
+        .timers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .timer-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--primary);
+            transition: transform 0.2s;
+        }
+
+        .timer-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .timer-card.paused {
+            border-left-color: var(--warning);
+            opacity: 0.8;
+        }
+
+        .timer-card.completed {
+            border-left-color: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        .timer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .timer-title {
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .timer-time {
+            font-size: 2rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 1px;
+        }
+
+        .timer-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            font-size: 1.25rem;
+        }
+
+        .btn-pause {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        .btn-pause:hover { background-color: rgba(245, 158, 11, 0.2); }
+
+        .btn-delete {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        .btn-delete:hover { background-color: rgba(239, 68, 68, 0.2); }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            border: 2px dashed #334155;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Countdown Timer</h1>
+        <div id="connectionStatus" class="status-badge disconnected">
+            <div class="status-dot"></div>
+            <span id="statusText">Đang kết nối...</span>
+        </div>
+    </header>
+
+    <div class="add-form">
+        <div class="form-group">
+            <label for="title">Tên sự kiện</label>
+            <input type="text" id="title" placeholder="Vd: Đánh boss, Săn trứng..." required>
+        </div>
+        <div class="form-group">
+            <label>Thời gian</label>
+            <div class="time-inputs">
+                <input type="number" id="hours" placeholder="Giờ" min="0" value="0">
+                <input type="number" id="minutes" placeholder="Phút" min="0" max="59" value="0">
+                <input type="number" id="seconds" placeholder="Giây" min="0" max="59" value="0">
+            </div>
+        </div>
+        <button onclick="addTimer()">Tạo Timer Mới</button>
+    </div>
+
+    <div id="timersList" class="timers-list">
+        <!-- Timers will be injected here by JS -->
+        <div class="empty-state">Chưa có timer nào. Hãy tạo một cái mới!</div>
+    </div>
+</div>
+
+<script>
+    let ws;
+    let reconnectInterval;
+
+    function formatTimeDisplay(ms) {
+        if (ms <= 0) return "00:00:00";
+        const totalSeconds = Math.floor(ms / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function connectWebSocket() {
+        // Determine correct WebSocket protocol based on HTTP protocol
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${protocol}//${window.location.host}`;
+        
+        ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => {
+            const statusBadge = document.getElementById('connectionStatus');
+            const statusText = document.getElementById('statusText');
+            statusBadge.className = 'status-badge';
+            statusText.textContent = 'Đã kết nối Live';
+            clearInterval(reconnectInterval);
+            
+            // Request initial timers
+            ws.send(JSON.stringify({ action: 'get_timers' }));
+        };
+
+        ws.onclose = () => {
+            const statusBadge = document.getElementById('connectionStatus');
+            const statusText = document.getElementById('statusText');
+            statusBadge.className = 'status-badge disconnected';
+            statusText.textContent = 'Mất kết nối. Đang thử lại...';
+            
+            // Try to reconnect every 3 seconds
+            clearTimeout(reconnectInterval);
+            reconnectInterval = setTimeout(connectWebSocket, 3000);
+        };
+
+        ws.onmessage = (event) => {
+            const response = JSON.parse(event.data);
+            if (response.type === 'timers_update' || response.type === 'timers_list') {
+                renderTimers(response.data);
+            }
+        };
+    }
+
+    function addTimer() {
+        const title = document.getElementById('title').value.trim();
+        const hours = parseInt(document.getElementById('hours').value) || 0;
+        const minutes = parseInt(document.getElementById('minutes').value) || 0;
+        const seconds = parseInt(document.getElementById('seconds').value) || 0;
+
+        if (!title) {
+            alert('Vui lòng nhập tên sự kiện');
+            return;
+        }
+
+        const totalMs = (hours * 3600 + minutes * 60 + seconds) * 1000;
+        
+        if (totalMs <= 0) {
+            alert('Thời gian phải lớn hơn 0');
+            return;
+        }
+
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({
+                action: 'add_timer',
+                title: title,
+                timeStr: totalMs
+            }));
+
+            // Reset form
+            document.getElementById('title').value = '';
+            document.getElementById('hours').value = '0';
+            document.getElementById('minutes').value = '0';
+            document.getElementById('seconds').value = '0';
+        } else {
+            alert('Chưa kết nối tới server!');
+        }
+    }
+
+    function pauseTimer(id) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ action: 'pause_timer', id: id }));
+        }
+    }
+
+    function deleteTimer(id) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ action: 'remove_timer', id: id }));
+        }
+    }
+
+    function renderTimers(timers) {
+        const list = document.getElementById('timersList');
+        
+        if (!timers || timers.length === 0) {
+            list.innerHTML = '<div class="empty-state">Chưa có timer nào. Hãy tạo một cái mới!</div>';
+            return;
+        }
+
+        list.innerHTML = timers.map(timer => {
+            const isDone = timer.remaining <= 0;
+            const cardClass = isDone ? 'completed' : (!timer.isRunning ? 'paused' : '');
+            
+            return `
+                <div class="timer-card ${cardClass}">
+                    <div class="timer-info">
+                        <div class="timer-title">${timer.title} ${isDone ? '🎉 (Hết giờ)' : ''}</div>
+                        <div class="timer-time" style="color: ${isDone ? 'var(--success)' : (timer.isRunning ? 'white' : 'var(--warning)')}">
+                            ${formatTimeDisplay(timer.remaining)}
+                        </div>
+                    </div>
+                    <div class="timer-actions">
+                        ${!isDone ? `
+                            <button class="btn-icon btn-pause" onclick="pauseTimer('${timer.id}')" title="Dừng/Tiếp tục">
+                                ${timer.isRunning ? '⏸' : '▶'}
+                            </button>
+                        ` : ''}
+                        <button class="btn-icon btn-delete" onclick="deleteTimer('${timer.id}')" title="Xóa">
+                            🗑
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Initialize connection
+    connectWebSocket();
+</script>
+
+</body>
+</html>

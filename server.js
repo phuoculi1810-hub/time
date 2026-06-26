@@ -14,6 +14,7 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use(express.static('public'));
 
 // Create countdown manager
 const manager = new CountdownManager();
@@ -230,20 +231,7 @@ app.get('/health', (req, res) => {
   });
 });
 
-// Root endpoint
-app.get('/', (req, res) => {
-  res.json({
-    name: 'Railway Countdown Timer API',
-    version: '1.0.0',
-    endpoints: {
-      'GET /health': 'Health check',
-      'GET /api/timers': 'Lấy tất cả timers',
-      'POST /api/timers': 'Tạo timer mới',
-      'PUT /api/timers/:id/pause': 'Dừng/tiếp tục timer',
-      'DELETE /api/timers/:id': 'Xóa timer'
-    }
-  });
-});
+// Root endpoint handled by express.static('public')
 
 // Graceful shutdown
 process.on('SIGTERM', () => {
